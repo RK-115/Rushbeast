@@ -20,3 +20,10 @@ with TemporaryDirectory() as temp:
     ids = [node.get("referent") for node in tree.iter("Item")]
     assert len(set(ids)) == len(ids), "Duplicate instance ID"
     print(place.name, len(actual), "scripts verified", hashlib.sha256(place.read_bytes()).hexdigest())
+
+    installer = (root / "Install.command.txt").read_text(encoding="utf-8")
+    assert all(installer.count(source)==1 for source in expected)
+    assert installer.count("check(game:GetService(")==len(expected)+2
+    assert (project/place.name).read_bytes()==place.read_bytes(), "Rebuild place first"
+    assert (project/"Install.command.txt").read_text(encoding="utf-8")==installer
+    print("Place, installer and source agree")

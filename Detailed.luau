@@ -4,9 +4,7 @@
 --   a = first element  (0 none, 1 Ember, 2 Volt, 3 Bloom)
 --   b = second element (0 none, 1 Ember, 2 Volt, 3 Bloom)
 --
--- Models face -Z with the pivot at the body centre and the soles at y = -2 (at scale 1).
--- Every form is BASE (17 parts) + first-form kit (up to 12) + hybrid kit (up to 13) <= 42.
-
+-- Models face -Z. Pose parts are named for the companion rig.
 local v, rgb, ang = Vector3.new, Color3.fromRGB, CFrame.Angles
 local PI = math.pi
 
@@ -17,11 +15,10 @@ local GOLD = rgb(255, 222, 76)
 local COAL = rgb(44, 40, 60)
 
 -- Lighter than the track deck so the silhouette always reads.
-local HIDES = { [0] = rgb(82, 78, 108), rgb(172, 52, 44), rgb(36, 104, 190), rgb(52, 142, 80) }
-local LIMBS = { [0] = COAL, rgb(74, 30, 42), rgb(22, 50, 112), rgb(34, 84, 62) }
--- Brow tilt: positive is fierce, negative is gentle.
-local BROWS = { [0] = -0.22, 0.42, 0.24, -0.12 }
-
+local HIDES = { [0] = rgb(147,131,213), rgb(247,112,81), rgb(69,174,225), rgb(73,198,150) }
+local LIMBS = { [0] = rgb(94,71,159), rgb(185,62,70), rgb(45,99,181), rgb(38,138,122) }
+local PINK=rgb(255,131,156)
+local CREAM=rgb(255,237,204)
 return function(world: Instance, M: any, a: number, b: number): Model
 	local model = Instance.new("Model")
 	model.Name = if a == 0 then "Peb" elseif b == 0 then M.forms[a] else M.hybrids[a][b]
@@ -54,7 +51,8 @@ return function(world: Instance, M: any, a: number, b: number): Model
 		o.Size = size
 		o.CFrame = f
 		o.Color = color
-		o.Material = if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+		o.Material = Enum.Material.SmoothPlastic
+		if lit then o.Color=color:Lerp(WHITE,.14) end
 		if kind == "ell" then
 			local mesh = Instance.new("SpecialMesh")
 			mesh.MeshType = Enum.MeshType.Sphere
@@ -89,33 +87,51 @@ return function(world: Instance, M: any, a: number, b: number): Model
 	end
 
 	------------------------------------------------------------------ base, 17 parts
-	model.PrimaryPart = one("ell", Vector3.zero, v(4, 3.8, 4.2), hide)
-	one("ell", v(0, -0.45, -0.75), v(2.8, 2.4, 3), glow:Lerp(WHITE, 0.25), true)
-	pair("ell", v(1.15, -1.45, -0.1), v(1.35, 1.1, 1.9), limb)
-	pair("ell", v(1.8, -0.9, -0.5), v(0.8, 1.15, 0.9), limb)
-	pair("ell", v(0.75, 0.65, -1.72), v(0.98, 1.18, 0.6), WHITE)
-	pair("ell", v(0.7, 0.62, -1.96), v(0.52, 0.74, 0.26), INK)
-	pair("ell", v(0.61, 0.82, -2.08), v(0.18, 0.22, 0.1), WHITE, true)
-	pair("ell", v(0.8, 1.32, -1.42), v(1.1, 0.3, 0.5), limb, false, v(0, 0, BROWS[a]))
-	one("ell", v(0, -0.1, -2.18), v(1.15, 0.34, 0.26), INK)
-	pair("wedge", v(0.34, -0.24, -2.3), v(0.14, 0.32, 0.22), BONE, false, v(0, PI / 2, PI))
+	model.PrimaryPart = one("ell",v(0,0,0),v(4.35,3.8,3.92),hide)
+	model.PrimaryPart.Name="Plush"
+	one("ell",v(0,-.34,-1.23),v(3.88,2.88,1.84),CREAM)
+	one("ell",v(0,-1.02,-.94),v(2.61,1.47,1.87),CREAM)
+	for _,s in {-1,1} do
+		local function dot(name:string,x:number,y:number,z:number,w:number,h:number,l:number,c:Color3,tilt:number?)
+			local o=one("ell",v(s*x,y,z),v(w,h,l),c,false,v(0,0,s*(tilt or 0)))
+			o.Name=name
+			return o
+		end
+		dot("Foot",1.08,-1.48,-.38,1.23,1.04,1.65,limb)
+		dot("Toe",1.08,-1.51,-1,1.01,.71,.65,CREAM)
+		dot("Paw",1.91,-.77,-.81,.94,1.21,.97,hide,-.42)
+		dot("Pad",1.89,-.82,-1.22,.55,.57,.29,CREAM)
+		dot("Eye",.86,.24,-1.98,1.04,1.23,.54,INK)
+		dot("Iris",.86,.025,-2.16,.83,.66,.23,limb)
+		dot("Pupil",.86,.32,-2.19,.8,.89,.24,INK)
+		dot("Shine",.86-.16*s,.51,-2.31,.37,.38,.13,WHITE)
+		dot("Shine",.86+.17*s,.1,-2.30,.16,.17,.1,WHITE)
+		dot("Lid",.86,.16,-2.12,.8,.125,.11,INK,-.11).Transparency=1
+		dot("Blush",1.35,-.34,-1.9,.68,.34,.23,PINK,.1)
+		dot("Muzzle",.205,-.29,-2.144,.56,.45,.26,WHITE)
+		dot("Smile",.137,-.433,-2.28,.32,.092,.08,INK,.27)
+		if a==0 then
+			dot("Ear",1.55,1.41,.03,1.37,1.55,.93,limb,-.58)
+			dot("Ear",1.6,1.5,-.35,.8,.87,.38,PINK,-.58)
+		end
+	end
+	one("ell",v(0,-.16,-2.29),v(.33,.21,.19),INK)
+	one("ell",v(0,-.525,-2.236),v(.27,.29,.12),PINK).Name="Tongue"
 
 	------------------------------------------------------------------ first-form kits
 	if a == 0 then
 		-- Peb: stubby horns, blush, a tuft and a lamp on the tail. 11 parts.
-		pair("ell", v(1.05, 1.75, -0.15), v(0.85, 1.15, 0.85), COAL, false, v(0, 0, -0.4))
-		pair("ell", v(1.24, 2.2, -0.15), v(0.45, 0.6, 0.45), glow, true, v(0, 0, -0.4))
-		pair("ell", v(1.42, -0.02, -1.42), v(0.62, 0.42, 0.4), rgb(255, 132, 150))
-		one("ell", v(0, 2, 0.05), v(0.42, 0.9, 0.7), COAL, false, v(-0.4, 0, 0))
+		pair("ell",v(.37,1.85,-.54),v(.59,1.02,.58),hide,false,v(.12,0,-.43))
+		one("ell",v(0,2.13,-.36),v(.6,1.04,.71),hide,false,v(-.4,0,0))
 		one("ell", v(0, 1.45, 1.3), v(0.85, 0.7, 0.5), glow, true, v(-0.85, 0, 0))
 		one("ell", v(0, 0.72, 1.9), v(0.65, 0.6, 0.35), glow, true, v(-0.4, 0, 0))
 		one("ell", v(0, -0.35, 2.3), v(0.95, 0.9, 1.4), COAL)
 		one("ell", v(0, -0.12, 3.1), v(0.75, 0.75, 0.75), glow, true)
 	elseif a == 1 then
 		-- Ember: furnace cheeks, heavy jaw, bull horns, magma ribs. 12 parts.
-		pair("ell", v(1.78, -0.02, -1.0), v(1.15, 1.25, 1.35), glow, true)
-		one("ell", v(0, -0.95, -1.35), v(3.1, 1.15, 1.9), limb)
-		links("ell", v(1, 1.35, -0.1), v(2.05, 2.15, -0.1), 0.85, COAL)
+		pair("ell", v(2.04, .21, -.47), v(.9, 1.02, .87), glow, true)
+		one("ell", v(0, 1.97, -.3), v(1.2, 1.48, .92), GOLD)
+		links("ell", v(1, 1.35, -0.1), v(2.05, 2.15, -0.1), 0.85, limb)
 		links("ell", v(1.85, 1.95, -0.1), v(2.2, 3.05, -0.35), 0.52, glow, true)
 		one("ell", v(0, 1.5, 1.15), v(1.9, 0.42, 0.6), glow, true, v(-0.85, 0, 0))
 		one("ell", v(0, 0.8, 1.78), v(2.3, 0.42, 0.5), glow, true, v(-0.4, 0, 0))
@@ -264,6 +280,12 @@ return function(world: Instance, M: any, a: number, b: number): Model
 		kits[a][b]()
 	end
 
+	for _,part in model:GetChildren() do
+		if part:IsA("BasePart") and part.Name=="Part" then
+			if part.Position.Z>2.15 then part.Name="Tail"
+			elseif part.Position.Y>1.4 and math.abs(part.Position.X)>1 and part.Position.Y<2.8 then part.Name="Ear" end
+		end
+	end
 	model:ScaleTo(if b > 0 then 2 elseif a > 0 then 1.45 else 1)
 	model.Parent = world
 	return model

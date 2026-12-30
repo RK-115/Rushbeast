@@ -4,35 +4,28 @@ M.names={"Ember","Volt","Bloom"}
 M.forms={"Cinderjaw","Zipfin","Budhorn"}
 M.hybrids={{"Kiln King","Arcjaw","Bramblecoal"},{"Comet Fang","Thunderwing","Sparkvine"},{"Roseflare","Stormroot","Groveback"}}
 M.colors={Color3.fromRGB(255,97,46),Color3.fromRGB(54,225,255),Color3.fromRGB(176,255,82)}
+-- The local view projects every racer onto the same ribbon, for players on this island.
+local active=1
+local hills={12,25,18,16,30}
+local periods={2,3,4,5,3}
+local waves={3,4,2,4,3}
+function M.world(index:number) active=index end
 function M.frame(d:number,x:number,y:number)
  local a=d/M.radius
- return CFrame.Angles(0,a,0)*CFrame.new(M.radius+x,100+y,0)
-end
-function M.lane(d:number)
- if d<240 then return 0 end
- return 16*math.sin((d-240)*math.pi/180)
-end
-function M.spark(i:number)
- local d=12+(i-1)*15
- return d,M.lane(d)
+ local n,k=periods[active],waves[active]
+ local u,w=n*a,k*a
+ local h=hills[active]*(1-math.cos(u))*.85+5*math.sin(5*a)
+ local rise=(hills[active]*n*math.sin(u)*.85+25*math.cos(5*a))/M.radius
+ local r=M.radius+12*math.sin(w)
+ local dr=12*k*math.cos(w)/M.radius
+ local f=CFrame.Angles(0,a,0)*CFrame.new(r,100+h,0)
+ return f*CFrame.Angles(0,-math.atan(dr*M.radius/r),0)*CFrame.Angles(math.atan(rise),0,0)*CFrame.new(x,y,0)
 end
 function M.element(x:number)
  return if x< -12 then 1 elseif x>12 then 3 else 2
 end
 M.sectors={"HATCH BAY","EMBER FOUNDRY","COIL CANYON","BLOOM FALLS","CLOUD QUARRY","STAR MOUTH"}
 M.trails={{"Sunflare",60,Color3.fromRGB(255,168,45)},{"Glacier",150,Color3.fromRGB(58,214,255)},{"Orchid",300,Color3.fromRGB(230,107,255)}}
-M.crates={}
-M.cores={}
-M.boosts={}
-M.hurdles={}
-for i=0,5 do
- local d=420*i
- local side=if i%2==0 then -1 else 1
- table.insert(M.crates,{d+150,0})
- table.insert(M.crates,{d+230,side*21})
- table.insert(M.crates,{d+245,side*21})
- table.insert(M.cores,{d+292,side*21})
- table.insert(M.boosts,{d+80,-side*21})
- if i>0 then table.insert(M.hurdles,{d+190,side*21}) end
-end
+M.gap={start=1059,finish=1071,edge=12,checkpoint=1005}
+M.stars={{45,-22},{118,-22},{462,22},{545,22},{875,-22},{953,-22},{1370,22},{1580,22},{2140,-22},{2210,-22}}
 return M

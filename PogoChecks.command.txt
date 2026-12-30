@@ -1,0 +1,52 @@
+-- Run from the Studio server command bar. Uses separate, in-memory profiles.
+assert(game:GetService("RunService"):IsStudio())
+local T=require(game.ReplicatedStorage.Tour)
+local E=require(game.ServerScriptService.Economy)
+local S=require(game.ServerScriptService.Season)
+local M=require(game.ReplicatedStorage.Course)
+local function session()
+ local p={known={},coins=0,lifetime=0,finishes=0,best=0}
+ E.init(p,os.time())
+ local s={profile=p,lap=1,lobby=true,a=1,b=1}
+ E.start(s)
+ return s,p
+end
+local s,p=session()
+local visitor,v=session()
+p.passport.play=1800
+v.passport.play=599
+assert(not S.act(visitor,"present",11,0))
+assert(S.act(s,"present",21,0) and p.pet==9)
+assert(S.act(s,"present",12,0) and p.wear==4)
+assert(S.act(s,"present",11,1) and p.pet==8)
+assert(S.act(s,"present",13,2) and p.coins==2500)
+assert(not S.act(s,"present",13,2) and not S.act(s,"present",23,0))
+assert(v.coins==0 and v.pet==0 and v.wardrobe==0 and v.eggs==0)
+for a,row in M.hybrids do
+ for b,name in row do
+  s.a=a;s.b=b;p.known[name]=true
+  for i=1,T.need(a,b) do
+   S.hybrid(s)
+   assert(s.gold==(i>=T.need(a,b)))
+  end
+ end
+end
+assert(p.passport.gold==511 and v.passport.gold==0)
+assert(S.act(s,"mission",9) and p.expert)
+assert(not S.act(s,"mission",9))
+assert(E.pay(visitor,"base",100)==100)
+visitor.combo=2;assert(E.pay(visitor,"pair",100)==150)
+visitor.combo=4;assert(E.pay(visitor,"four",100)==200)
+visitor.combo=12;assert(E.pay(visitor,"twelve",100)==400)
+visitor.combo=0;assert(E.pay(visitor,"after",100)==100)
+assert(not E.buy(v,"egg",11,os.time()))
+for i=1,10 do
+ p.speed=12;p.finishes=i*5
+ assert(E.buy(p,"rebirth",i-1,os.time()))
+ assert(not E.buy(p,"rebirth",i-1,os.time()))
+ assert(p.speed==0 and p.charm==i)
+end
+assert(p.pet==11 and p.rebirths==10)
+E.init(p,os.time())
+assert(p.passport.gold==511 and p.pet==11 and p.expert and p.passport.used[1]==3)
+return "Isolated profiles, both eggs, 9 gold forms, 5 combo rates and 10 rebirths passed"

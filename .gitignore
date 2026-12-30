@@ -1,8 +1,5 @@
-*.rbxl
-*.rbxlx
+BeforeSlider/
+BeforeFreeSteering/
 *.lock
-*.rbxlx.*
 __pycache__/
-.env*
-.claude/
-.codex/
+*.pyc
