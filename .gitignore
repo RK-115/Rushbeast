@@ -1,0 +1,5 @@
+BeforeSlider/
+BeforeFreeSteering/
+*.lock
+__pycache__/
+*.pyc
