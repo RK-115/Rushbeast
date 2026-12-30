@@ -1,0 +1,8 @@
+*.rbxl
+*.rbxlx
+*.lock
+*.rbxlx.*
+__pycache__/
+.env*
+.claude/
+.codex/
